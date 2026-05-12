@@ -17,3 +17,8 @@ PORT = int(os.getenv("PORT", "8000"))
 
 # 数据库
 DATABASE_PATH = os.getenv("DATABASE_PATH", "agent.db")
+
+# 飞书应用配置 — 在 https://open.feishu.cn 创建应用获取
+FEISHU_APP_ID = os.getenv("FEISHU_APP_ID", "")
+FEISHU_APP_SECRET = os.getenv("FEISHU_APP_SECRET", "")
+FEISHU_VERIFICATION_TOKEN = os.getenv("FEISHU_VERIFICATION_TOKEN", "")

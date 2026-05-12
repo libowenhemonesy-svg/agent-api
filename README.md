@@ -16,6 +16,7 @@
 | 上下文记忆 | 传 `session_id` 自动注入历史消息，客户端无需回传 |
 | 会话管理 | 查看/删除会话，浏览历史消息 |
 | **多 Agent 协作** | 5 个专业角色，`asyncio.gather` 并行执行，主 Agent 汇总 |
+| **飞书机器人** | 消息回调 + 指令路由，@机器人 即可调用任意 Agent |
 | SQLite 持久化 | WAL 模式，会话 & 消息持久存储 |
 | OpenAPI 文档 | `/docs` 自动生成交互式 API 文档 |
 
@@ -103,16 +104,42 @@ curl -X POST http://127.0.0.1:8000/api/agent/execute \
   }'
 ```
 
+### 飞书机器人
+
+```bash
+# 在飞书中 @机器人 发消息：
+@研究员 Python 和 Go 各有什么优势
+@程序员 写一个快速排序
+@全部 评估迁移到微服务的方案
+帮助        # 查看指令菜单
+（默认）     # 不指定 Agent，由主 Agent 回答
+```
+
+## 飞书配置
+
+1. 打开 [飞书开放平台](https://open.feishu.cn) 创建企业自建应用
+2. **添加能力** → 机器人
+3. **权限管理** → 申请 `im:message`、`im:message:send_as_bot`
+4. **事件订阅** → 请求地址填 `http://你的服务器IP:8000/api/feishu/callback`
+5. 订阅事件：`im.message.receive_v1`
+6. 将 `App ID` 和 `App Secret` 填入 `.env`
+7. 发布上线
+
+> 本地测试可用 [ngrok](https://ngrok.com) 或 frp 暴露 8000 端口
+
 ## 项目结构
 
 ```
 agent-api/
-├── main.py          # FastAPI 应用（7 个端点）
-├── agents.py        # 5 子 Agent 角色定义
-├── models.py        # Pydantic 数据模型
-├── config.py        # 配置管理
-├── database.py      # SQLite 持久化
-├── test_chat.py     # 端到端测试
+├── main.py            # FastAPI 应用（8 个端点）
+├── agents.py          # 5 子 Agent 角色定义
+├── llm_client.py      # LLM API 调用封装
+├── feishu_client.py   # 飞书 API 客户端
+├── feishu_router.py   # 飞书消息 → Agent 路由
+├── models.py          # Pydantic 数据模型
+├── config.py          # 配置管理
+├── database.py        # SQLite 持久化
+├── test_chat.py       # 端到端测试
 ├── requirements.txt
 ├── .env.example
 └── .gitignore
